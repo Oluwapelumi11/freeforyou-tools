@@ -1,0 +1,464 @@
+---
+import ToolShell from './ToolShell.astro';
+import Faq from './Faq.astro';
+import type { DocConfig } from '../tools/doc/configs';
+
+interface Props {
+  config: DocConfig;
+}
+const { config } = Astro.props;
+---
+
+<ToolShell title={config.h1} intro={config.intro}>
+  <div id="doc-tool" class="inv-grid">
+    <form id="doc-form" class="inv-form" autocomplete="off">
+      <div class="section">
+        <h3>Your logo</h3>
+        <div class="logo-row">
+          <label class="file-btn">
+            <input type="file" id="logo" accept="image/png,image/jpeg" hidden />
+            Upload logo
+          </label>
+          <div id="logo-preview" class="logo-preview"></div>
+          <button type="button" id="logo-clear" class="link-btn" hidden>Remove</button>
+        </div>
+      </div>
+
+      <div class="section grid-2">
+        <div>
+          <h3>From</h3>
+          <input type="text" id="from-name" placeholder="Your business name" />
+          <textarea id="from-details" rows="3" placeholder="Address, email, phone, tax ID"></textarea>
+        </div>
+        <div>
+          <h3>{config.billToLabel}</h3>
+          <input type="text" id="bill-name" placeholder="Name" />
+          <textarea id="bill-details" rows="3" placeholder="Address, email"></textarea>
+        </div>
+      </div>
+
+      <div class="section grid-3">
+        <div>
+          <label for="inv-number">Number</label>
+          <input type="text" id="inv-number" />
+        </div>
+        <div>
+          <label for="issue-date">{config.date1Label}</label>
+          <input type="date" id="issue-date" />
+        </div>
+        {
+          config.date2Label && (
+            <div>
+              <label for="due-date">{config.date2Label}</label>
+              <input type="date" id="due-date" />
+            </div>
+          )
+        }
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <h3>Items</h3>
+          <select id="currency" class="currency" aria-label="Currency"></select>
+        </div>
+        <table class="items">
+          <thead>
+            <tr>
+              <th>Description</th>
+              <th class="w-qty">Qty</th>
+              <th class="w-rate">Rate</th>
+              <th class="w-amt">Amount</th>
+              <th aria-label="Remove"></th>
+            </tr>
+          </thead>
+          <tbody id="items"></tbody>
+        </table>
+        <button type="button" id="add-item" class="link-btn">+ Add item</button>
+      </div>
+
+      <div class="section grid-3">
+        <div>
+          <label for="discount">Discount</label>
+          <input type="number" id="discount" min="0" step="any" value="0" />
+        </div>
+        <div>
+          <label for="tax-rate">Tax rate (%)</label>
+          <input type="number" id="tax-rate" min="0" step="any" value="0" />
+        </div>
+        <div>
+          <label for="shipping">Shipping</label>
+          <input type="number" id="shipping" min="0" step="any" value="0" />
+        </div>
+      </div>
+
+      <div class="section grid-2">
+        <div>
+          <label for="notes">Notes</label>
+          <textarea id="notes" rows="3" placeholder="Thank you for your business"></textarea>
+        </div>
+        <div>
+          <label for="terms">Payment terms</label>
+          <textarea id="terms" rows="3" placeholder="Bank details, payment instructions"></textarea>
+        </div>
+      </div>
+    </form>
+
+    <aside class="inv-side">
+      <div id="preview" class="inv-preview"></div>
+      <div class="actions">
+        <button type="button" id="download-pdf" class="btn-primary">Download PDF</button>
+        <button type="button" id="save-tpl" class="btn-ghost">Save template</button>
+        <button type="button" id="reset" class="btn-ghost">Reset</button>
+      </div>
+    </aside>
+  </div>
+
+  <Fragment slot="seo">
+    <p>{config.seoLead}</p>
+    <h2>How it works</h2>
+    <ol>
+      {config.howTo.map((step) => <li>{step}</li>)}
+    </ol>
+    <Faq items={config.faqs} />
+  </Fragment>
+</ToolShell>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<style>
+  .inv-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    align-items: start;
+  }
+  @media (max-width: 900px) {
+    .inv-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .section {
+    margin-bottom: 1.5rem;
+  }
+  .section h3 {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ff-muted);
+    margin: 0 0 0.6rem;
+  }
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.6rem;
+  }
+  .section-head h3 {
+    margin: 0;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1rem;
+  }
+  @media (max-width: 520px) {
+    .grid-2,
+    .grid-3 {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  label {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--ff-muted);
+    margin-bottom: 0.3rem;
+  }
+  input,
+  textarea,
+  select {
+    width: 100%;
+    font: inherit;
+    color: var(--ff-fg);
+    background: var(--ff-bg);
+    border: 1px solid var(--ff-border);
+    border-radius: 8px;
+    padding: 0.5rem 0.6rem;
+  }
+  input:focus,
+  textarea:focus,
+  select:focus {
+    outline: 2px solid var(--ff-accent);
+    outline-offset: 1px;
+    border-color: var(--ff-accent);
+  }
+  textarea {
+    resize: vertical;
+  }
+  #from-name,
+  #bill-name {
+    margin-bottom: 0.5rem;
+  }
+
+  .items {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+  .items th {
+    text-align: left;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ff-muted);
+    font-weight: 600;
+    padding: 0 0.3rem 0.4rem;
+  }
+  .items th.w-qty,
+  .items th.w-rate,
+  .items th.w-amt {
+    text-align: right;
+    width: 5.5rem;
+  }
+  .items :global(td) {
+    padding: 0.2rem 0.3rem;
+  }
+  .items :global(input) {
+    padding: 0.4rem 0.5rem;
+  }
+  .items :global(.amt) {
+    text-align: right;
+    white-space: nowrap;
+    color: var(--ff-muted);
+  }
+  .items :global(.row-del) {
+    background: none;
+    border: none;
+    color: var(--ff-muted);
+    cursor: pointer;
+    font-size: 0.9rem;
+    padding: 0.3rem;
+  }
+  .items :global(.row-del:hover) {
+    color: #d64545;
+  }
+
+  .logo-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .file-btn {
+    display: inline-block;
+    cursor: pointer;
+    border: 1px dashed var(--ff-border);
+    border-radius: 8px;
+    padding: 0.55rem 0.9rem;
+    font-size: 0.85rem;
+    color: var(--ff-muted);
+  }
+  .file-btn:hover {
+    border-color: var(--ff-accent);
+    color: var(--ff-fg);
+  }
+  .logo-preview :global(img) {
+    max-height: 48px;
+    max-width: 140px;
+    border-radius: 4px;
+  }
+  .link-btn {
+    background: none;
+    border: none;
+    color: var(--ff-accent);
+    cursor: pointer;
+    font: inherit;
+    padding: 0.3rem 0;
+  }
+  .currency {
+    width: auto;
+    font-size: 0.85rem;
+  }
+
+  .inv-side {
+    position: sticky;
+    top: 1.5rem;
+  }
+  .inv-preview {
+    background: #ffffff;
+    color: #16181d;
+    border: 1px solid var(--ff-border);
+    border-radius: var(--ff-radius);
+    padding: 1.75rem;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+    min-height: 20rem;
+    font-size: 0.85rem;
+  }
+  .actions {
+    display: flex;
+    gap: 0.6rem;
+    margin-top: 1rem;
+    flex-wrap: wrap;
+  }
+  .btn-primary {
+    background: var(--ff-accent);
+    color: var(--ff-accent-fg);
+    border: none;
+    border-radius: 8px;
+    padding: 0.65rem 1.2rem;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-primary:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+  .btn-ghost {
+    background: none;
+    border: 1px solid var(--ff-border);
+    color: var(--ff-fg);
+    border-radius: 8px;
+    padding: 0.65rem 1rem;
+    font: inherit;
+    cursor: pointer;
+  }
+  .btn-ghost:hover {
+    border-color: var(--ff-accent);
+  }
+
+  .inv-preview :global(.pv-top) {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .inv-preview :global(.pv-logo img) {
+    max-height: 52px;
+    max-width: 150px;
+  }
+  .inv-preview :global(.pv-h) {
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: #3b5bdb;
+    text-align: right;
+  }
+  .inv-preview :global(.pv-meta) {
+    text-align: right;
+    color: #6b7280;
+    font-size: 0.78rem;
+    margin-top: 0.25rem;
+  }
+  .inv-preview :global(.pv-parties) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+  }
+  .inv-preview :global(.pv-lbl) {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #9aa0ac;
+    margin-bottom: 0.2rem;
+  }
+  .inv-preview :global(.pv-nm) {
+    font-weight: 700;
+  }
+  .inv-preview :global(.pv-sub) {
+    color: #6b7280;
+    font-size: 0.8rem;
+    margin-top: 0.15rem;
+  }
+  .inv-preview :global(.pv-items) {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 1rem;
+  }
+  .inv-preview :global(.pv-items th) {
+    text-align: left;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #9aa0ac;
+    border-bottom: 1px solid #e4e6eb;
+    padding: 0 0 0.4rem;
+  }
+  .inv-preview :global(.pv-items td) {
+    padding: 0.35rem 0;
+    border-bottom: 1px solid #f0f1f4;
+    vertical-align: top;
+  }
+  .inv-preview :global(.r) {
+    text-align: right;
+    white-space: nowrap;
+  }
+  .inv-preview :global(.pv-empty) {
+    color: #b4b8c0;
+    text-align: center;
+    padding: 1rem 0;
+  }
+  .inv-preview :global(.pv-tot) {
+    margin-left: auto;
+    width: 60%;
+    font-size: 0.85rem;
+  }
+  .inv-preview :global(.pv-tot > div) {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.2rem 0;
+    color: #4b5563;
+  }
+  .inv-preview :global(.pv-grand) {
+    border-top: 1px solid #e4e6eb;
+    margin-top: 0.3rem;
+    padding-top: 0.5rem !important;
+    font-weight: 700;
+    font-size: 1rem;
+    color: #16181d !important;
+  }
+  .inv-preview :global(.pv-note) {
+    margin-top: 1rem;
+    font-size: 0.8rem;
+    color: #4b5563;
+  }
+
+  .tool-seo :global(h2) {
+    font-size: 1.25rem;
+    margin: 1.75rem 0 0.75rem;
+  }
+  .tool-seo :global(ol) {
+    color: var(--ff-muted);
+    padding-left: 1.1rem;
+  }
+  .tool-seo :global(li) {
+    margin-bottom: 0.4rem;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 1.5rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(1rem);
+    background: var(--ff-fg);
+    color: var(--ff-bg);
+    padding: 0.6rem 1rem;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 50;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>

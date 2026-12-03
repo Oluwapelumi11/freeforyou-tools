@@ -1,0 +1,123 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+  canonical?: string;
+}
+
+const { title, description, canonical } = Astro.props;
+const canonicalURL =
+  canonical ?? new URL(Astro.url.pathname, Astro.site).href;
+const year = new Date().getFullYear();
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalURL} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalURL} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="theme-color" content="#0b0b0f" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <slot name="head" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap">
+        <a href="/" class="brand">freeforyou<span>.tools</span></a>
+        <nav class="nav">
+          <a href="/pdf/invoice-generator">Invoice</a>
+          <a href="/pdf/merge-pdf">Merge PDF</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap main">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <p class="tagline">
+          Free, private, browser-based tools. Your files never leave your
+          device.
+        </p>
+        <nav class="foot-nav">
+          <a href="/privacy">Privacy</a>
+          <a href="/terms">Terms</a>
+        </nav>
+        <p class="copy">© {year} freeforyou.tools</p>
+      </div>
+    </footer>
+
+    <style>
+      .wrap {
+        width: 100%;
+        max-width: var(--ff-maxw);
+        margin-inline: auto;
+        padding-inline: 1.25rem;
+      }
+      .site-header {
+        border-bottom: 1px solid var(--ff-border);
+      }
+      .site-header .wrap {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 4rem;
+      }
+      .brand {
+        font-weight: 700;
+        font-size: 1.125rem;
+        letter-spacing: -0.01em;
+        text-decoration: none;
+        color: var(--ff-fg);
+      }
+      .brand span {
+        color: var(--ff-accent);
+      }
+      .nav {
+        display: flex;
+        gap: 1rem;
+        font-size: 0.9rem;
+      }
+      .nav a {
+        text-decoration: none;
+        color: var(--ff-muted);
+      }
+      .nav a:hover {
+        color: var(--ff-fg);
+      }
+      .main {
+        min-height: 60vh;
+        padding-block: 2.5rem 4rem;
+      }
+      .site-footer {
+        border-top: 1px solid var(--ff-border);
+        padding-block: 2rem;
+        color: var(--ff-muted);
+        font-size: 0.875rem;
+      }
+      .site-footer .tagline {
+        margin: 0 0 0.75rem;
+      }
+      .foot-nav {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 0.5rem;
+      }
+      .copy {
+        margin: 0;
+      }
+    </style>
+  </body>
+</html>

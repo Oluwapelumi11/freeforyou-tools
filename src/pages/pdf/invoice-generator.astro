@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import DocTool from '../../components/DocTool.astro';
+import SeoJsonLd from '../../components/SeoJsonLd.astro';
+import { CONFIGS } from '../../tools/doc/configs';
+
+const c = CONFIGS.invoice;
+---
+
+<BaseLayout title={c.seoTitle} description={c.seoDesc} canonical={c.url}>
+  <SeoJsonLd slot="head" name={c.appName} description={c.seoDesc} url={c.url} />
+  <DocTool config={c} />
+  <script>
+    import { initDocTool } from '../../tools/doc/engine';
+    import { CONFIGS } from '../../tools/doc/configs';
+    initDocTool(CONFIGS.invoice);
+  </script>
+</BaseLayout>

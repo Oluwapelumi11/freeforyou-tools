@@ -1,0 +1,220 @@
+---
+import ToolShell from './ToolShell.astro';
+import Faq from './Faq.astro';
+import type { FileToolConfig } from '../tools/files/configs';
+
+interface Props {
+  config: FileToolConfig;
+}
+const { config } = Astro.props;
+const dropWord = config.acceptKind === 'image' ? 'images' : 'a PDF';
+const addLabel = config.acceptKind === 'image' ? 'Add images' : 'Add PDF files';
+---
+
+<ToolShell title={config.h1} intro={config.intro}>
+  <div id="file-tool" class="file-tool">
+    <div id="drop" class="dropzone" tabindex="0" role="button" aria-label={addLabel}>
+      <input
+        id="file-input"
+        type="file"
+        accept={config.accept}
+        multiple={config.multiple}
+        hidden
+      />
+      <svg class="drop-ic" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
+        <path
+          d="M12 16V4m0 0 4 4m-4-4-4 4M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"></path>
+      </svg>
+      <p class="drop-main">Drag &amp; drop {dropWord} here, or <span class="link">browse</span></p>
+      <p class="drop-hint">{config.hint}</p>
+    </div>
+
+    <div id="filelist" class="filelist"></div>
+
+    <slot name="controls" />
+
+    <div class="file-actions">
+      <button type="button" id="run" class="btn-primary" disabled>{config.actionLabel}</button>
+      <button type="button" id="clear" class="btn-ghost" hidden>Clear</button>
+    </div>
+
+    <div id="result" class="result" hidden></div>
+  </div>
+
+  <Fragment slot="seo">
+    <p>{config.seoLead}</p>
+    <h2>How it works</h2>
+    <ol>
+      {config.howTo.map((step) => <li>{step}</li>)}
+    </ol>
+    <Faq items={config.faqs} />
+  </Fragment>
+</ToolShell>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<style>
+  .file-tool {
+    max-width: 44rem;
+  }
+  .dropzone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    text-align: center;
+    padding: 2.5rem 1.5rem;
+    border: 2px dashed var(--ff-border);
+    border-radius: var(--ff-radius);
+    color: var(--ff-muted);
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .dropzone:hover,
+  .dropzone:focus-visible,
+  .dropzone.over {
+    border-color: var(--ff-accent);
+    background: color-mix(in srgb, var(--ff-accent) 6%, transparent);
+    outline: none;
+  }
+  .drop-ic {
+    color: var(--ff-accent);
+  }
+  .drop-main {
+    margin: 0.3rem 0 0;
+    color: var(--ff-fg);
+  }
+  .drop-main .link {
+    color: var(--ff-accent);
+    text-decoration: underline;
+  }
+  .drop-hint {
+    margin: 0;
+    font-size: 0.85rem;
+  }
+
+  .filelist {
+    margin-top: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .filelist :global(.file-row) {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.6rem 0.8rem;
+    border: 1px solid var(--ff-border);
+    border-radius: 8px;
+    background: var(--ff-card);
+  }
+  .filelist :global(.file-ic) {
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: var(--ff-accent-fg);
+    background: var(--ff-accent);
+    border-radius: 4px;
+    padding: 0.2rem 0.3rem;
+  }
+  .filelist :global(.file-nm) {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .filelist :global(.file-sz) {
+    font-size: 0.8rem;
+    color: var(--ff-muted);
+  }
+  .filelist :global(.reorder) {
+    display: flex;
+    gap: 0.2rem;
+  }
+  .filelist :global(.reorder button),
+  .filelist :global(.file-del) {
+    background: none;
+    border: 1px solid var(--ff-border);
+    border-radius: 6px;
+    color: var(--ff-muted);
+    cursor: pointer;
+    width: 1.8rem;
+    height: 1.8rem;
+    font-size: 0.85rem;
+  }
+  .filelist :global(.reorder button:disabled) {
+    opacity: 0.4;
+    cursor: default;
+  }
+  .filelist :global(.file-del:hover) {
+    color: #d64545;
+    border-color: #d64545;
+  }
+
+  .file-actions {
+    display: flex;
+    gap: 0.6rem;
+    margin-top: 1.25rem;
+    flex-wrap: wrap;
+  }
+  .btn-primary {
+    background: var(--ff-accent);
+    color: var(--ff-accent-fg);
+    border: none;
+    border-radius: 8px;
+    padding: 0.7rem 1.4rem;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-primary:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+  .btn-ghost {
+    background: none;
+    border: 1px solid var(--ff-border);
+    color: var(--ff-fg);
+    border-radius: 8px;
+    padding: 0.7rem 1.1rem;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .result {
+    margin-top: 1.25rem;
+    padding: 0.9rem 1.1rem;
+    border: 1px solid color-mix(in srgb, var(--ff-accent) 40%, var(--ff-border));
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--ff-accent) 8%, transparent);
+    font-size: 0.9rem;
+  }
+  .result :global(p) {
+    margin: 0;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 1.5rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(1rem);
+    background: var(--ff-fg);
+    color: var(--ff-bg);
+    padding: 0.6rem 1rem;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 50;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>

@@ -1,0 +1,67 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FileTool from '../../components/FileTool.astro';
+import SeoJsonLd from '../../components/SeoJsonLd.astro';
+import { FILE_CONFIGS } from '../../tools/files/configs';
+
+const c = FILE_CONFIGS['page-numbers'];
+---
+
+<BaseLayout title={c.seoTitle} description={c.seoDesc} canonical={c.url}>
+  <SeoJsonLd slot="head" name={c.appName} description={c.seoDesc} url={c.url} />
+  <FileTool config={c}>
+    <div slot="controls" class="ctl-row">
+      <label>
+        Position
+        <select id="pn-pos">
+          <option value="bottom-center">Bottom center</option>
+          <option value="bottom-right">Bottom right</option>
+          <option value="bottom-left">Bottom left</option>
+          <option value="top-center">Top center</option>
+          <option value="top-right">Top right</option>
+          <option value="top-left">Top left</option>
+        </select>
+      </label>
+      <label>
+        Format
+        <select id="pn-fmt">
+          <option value="n">1</option>
+          <option value="n-of-total">1 / N</option>
+          <option value="page-n">Page 1</option>
+        </select>
+      </label>
+      <label>
+        Start at
+        <input type="number" id="pn-start" min="1" value="1" />
+      </label>
+    </div>
+  </FileTool>
+
+  <script>
+    import { initFileTool } from '../../tools/files/fileTool';
+    import { getPdfApi } from '../../lib/pdf/pdfClient';
+    import { downloadBytes } from '../../lib/files';
+    import type { NumberPosition, PageNumberOpts } from '../../lib/pdf/pdfOps';
+
+    initFileTool({
+      multiple: false,
+      accept: 'pdf',
+      run: async (files, ui) => {
+        const file = files[0];
+        if (!file) {
+          ui.toast('Add a PDF first');
+          return;
+        }
+        const opts: PageNumberOpts = {
+          position: (document.getElementById('pn-pos') as HTMLSelectElement).value as NumberPosition,
+          format: (document.getElementById('pn-fmt') as HTMLSelectElement).value as PageNumberOpts['format'],
+          startAt: Number((document.getElementById('pn-start') as HTMLInputElement).value) || 1,
+        };
+        const api = getPdfApi();
+        const bytes = await api.addPageNumbers(await file.arrayBuffer(), opts);
+        downloadBytes(bytes, 'numbered.pdf');
+        ui.setResult('<p>&#10003; Page numbers added. Downloaded as <strong>numbered.pdf</strong>.</p>');
+      },
+    });
+  </script>
+</BaseLayout>

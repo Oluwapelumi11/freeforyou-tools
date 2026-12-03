@@ -1,0 +1,68 @@
+---
+interface FaqItem {
+  q: string;
+  a: string;
+}
+interface Props {
+  items: FaqItem[];
+}
+const { items } = Astro.props;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: items.map((i) => ({
+    '@type': 'Question',
+    name: i.q,
+    acceptedAnswer: { '@type': 'Answer', text: i.a },
+  })),
+};
+---
+
+<section class="faq">
+  <h2>Frequently asked questions</h2>
+  {
+    items.map((i) => (
+      <details>
+        <summary>{i.q}</summary>
+        <p>{i.a}</p>
+      </details>
+    ))
+  }
+</section>
+
+<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
+<style>
+  .faq {
+    margin-top: 2.5rem;
+  }
+  .faq h2 {
+    font-size: 1.25rem;
+    margin: 0 0 1rem;
+  }
+  details {
+    border-top: 1px solid var(--ff-border);
+    padding: 0.85rem 0;
+  }
+  summary {
+    cursor: pointer;
+    font-weight: 600;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary::after {
+    content: '+';
+    float: right;
+    color: var(--ff-muted);
+  }
+  details[open] summary::after {
+    content: '−';
+  }
+  details p {
+    color: var(--ff-muted);
+    margin: 0.6rem 0 0;
+  }
+</style>

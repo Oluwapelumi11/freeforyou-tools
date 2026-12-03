@@ -1,0 +1,77 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FileTool from '../../components/FileTool.astro';
+import SeoJsonLd from '../../components/SeoJsonLd.astro';
+import { FILE_CONFIGS } from '../../tools/files/configs';
+
+const c = FILE_CONFIGS['pdf-to-jpg'];
+---
+
+<BaseLayout title={c.seoTitle} description={c.seoDesc} canonical={c.url}>
+  <SeoJsonLd slot="head" name={c.appName} description={c.seoDesc} url={c.url} />
+  <FileTool config={c}>
+    <div slot="controls" class="ctl-row">
+      <label>
+        Quality
+        <select id="jpg-scale">
+          <option value="1.5">Standard</option>
+          <option value="2" selected>High</option>
+          <option value="3">Very high</option>
+        </select>
+      </label>
+    </div>
+  </FileTool>
+
+  <script>
+    import { initFileTool } from '../../tools/files/fileTool';
+    import { downloadBytes } from '../../lib/files';
+    import { zipSync } from 'fflate';
+
+    initFileTool({
+      multiple: false,
+      accept: 'pdf',
+      run: async (files, ui) => {
+        const file = files[0];
+        if (!file) {
+          ui.toast('Add a PDF first');
+          return;
+        }
+        // Load pdf.js lazily so the page itself stays light.
+        const pdfjsLib = await import('pdfjs-dist');
+        const workerUrl = (await import('pdfjs-dist/build/pdf.worker.min.mjs?url')).default;
+        pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
+
+        const scale =
+          Number((document.getElementById('jpg-scale') as HTMLSelectElement).value) || 2;
+        const data = new Uint8Array(await file.arrayBuffer());
+        const pdf = await pdfjsLib.getDocument({ data }).promise;
+
+        const outputs: { name: string; bytes: Uint8Array }[] = [];
+        for (let i = 1; i <= pdf.numPages; i++) {
+          const page = await pdf.getPage(i);
+          const viewport = page.getViewport({ scale });
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.ceil(viewport.width);
+          canvas.height = Math.ceil(viewport.height);
+          const ctx = canvas.getContext('2d')!;
+          await page.render({ canvasContext: ctx, viewport }).promise;
+          const blob: Blob = await new Promise((res) =>
+            canvas.toBlob((b) => res(b as Blob), 'image/jpeg', 0.92)
+          );
+          outputs.push({ name: `page-${i}.jpg`, bytes: new Uint8Array(await blob.arrayBuffer()) });
+        }
+
+        if (outputs.length === 1) {
+          downloadBytes(outputs[0].bytes, outputs[0].name, 'image/jpeg');
+        } else {
+          const zipObj: Record<string, Uint8Array> = {};
+          for (const o of outputs) zipObj[o.name] = o.bytes;
+          downloadBytes(zipSync(zipObj), 'pages.zip', 'application/zip');
+        }
+        ui.setResult(
+          `<p>&#10003; Converted ${outputs.length} page${outputs.length === 1 ? '' : 's'} to JPG${outputs.length > 1 ? ', downloaded as <strong>pages.zip</strong>' : ''}.</p>`
+        );
+      },
+    });
+  </script>
+</BaseLayout>

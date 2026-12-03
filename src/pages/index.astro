@@ -1,0 +1,126 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const title = 'freeforyou.tools — Free, private PDF & document tools';
+const description =
+  'Free browser-based PDF and business-document tools. Merge, split, sign, and create invoices — your files never leave your browser. No login, no watermark.';
+
+interface Tool {
+  name: string;
+  href: string;
+  ready: boolean;
+}
+const tools: Tool[] = [
+  { name: 'Invoice generator', href: '/pdf/invoice-generator', ready: true },
+  { name: 'Quotation generator', href: '/pdf/quotation-generator', ready: true },
+  { name: 'Receipt generator', href: '/pdf/receipt-generator', ready: true },
+  { name: 'Merge PDF', href: '/pdf/merge-pdf', ready: true },
+  { name: 'Split PDF', href: '/pdf/split-pdf', ready: true },
+  { name: 'Organize PDF', href: '/pdf/organize-pdf', ready: false },
+  { name: 'JPG to PDF', href: '/pdf/jpg-to-pdf', ready: true },
+  { name: 'PDF to JPG', href: '/pdf/pdf-to-jpg', ready: true },
+  { name: 'Rotate PDF', href: '/pdf/rotate-pdf', ready: true },
+  { name: 'Page numbers', href: '/pdf/page-numbers', ready: true },
+  { name: 'Sign PDF', href: '/pdf/sign-pdf', ready: false },
+  { name: 'Fill PDF forms', href: '/pdf/fill-pdf-form', ready: false },
+  { name: 'Compress PDF', href: '/pdf/compress-pdf', ready: false },
+];
+---
+
+<BaseLayout title={title} description={description}>
+  <section class="hero">
+    <h1>Free, private tools for your documents</h1>
+    <p class="lede">
+      Create invoices, merge and sign PDFs, convert images — all in your
+      browser. Nothing is uploaded. No login, no watermark.
+    </p>
+  </section>
+
+  <section>
+    <h2 class="section-title">PDF &amp; business documents</h2>
+    <ul class="grid">
+      {
+        tools.map((t) =>
+          t.ready ? (
+            <li>
+              <a href={t.href} class="card">
+                <span class="card-name">{t.name}</span>
+              </a>
+            </li>
+          ) : (
+            <li>
+              <span class="card card-soon">
+                <span class="card-name">{t.name}</span>
+                <span class="card-status">Soon</span>
+              </span>
+            </li>
+          )
+        )
+      }
+    </ul>
+  </section>
+
+  <style>
+    .hero {
+      padding-block: 1rem 2.5rem;
+    }
+    .hero h1 {
+      font-size: clamp(1.75rem, 4vw, 2.75rem);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin: 0 0 0.75rem;
+    }
+    .lede {
+      color: var(--ff-muted);
+      font-size: 1.125rem;
+      max-width: 42rem;
+      margin: 0;
+    }
+    .section-title {
+      font-size: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ff-muted);
+      margin: 0 0 1rem;
+    }
+    .grid {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 0.75rem;
+      grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+    }
+    .card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.1rem;
+      background: var(--ff-card);
+      border: 1px solid var(--ff-border);
+      border-radius: var(--ff-radius);
+      text-decoration: none;
+      color: var(--ff-fg);
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    a.card:hover {
+      border-color: var(--ff-accent);
+      transform: translateY(-1px);
+    }
+    .card-soon {
+      opacity: 0.6;
+    }
+    .card-name {
+      font-weight: 600;
+    }
+    .card-status {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ff-muted);
+      border: 1px solid var(--ff-border);
+      border-radius: 999px;
+      padding: 0.1rem 0.5rem;
+    }
+  </style>
+</BaseLayout>

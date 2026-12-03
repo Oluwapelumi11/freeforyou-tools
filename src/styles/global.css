@@ -1,0 +1,81 @@
+@import "tailwindcss";
+
+/* ── Design tokens ─────────────────────────────────────────────
+   Light + dark via CSS custom properties. One accent, neutral
+   surfaces. Every tool reads from these — no per-tool colors. */
+:root {
+  color-scheme: light dark;
+  --ff-bg: #ffffff;
+  --ff-fg: #0d0d12;
+  --ff-muted: #5b5b66;
+  --ff-accent: #3b5bdb;
+  --ff-accent-fg: #ffffff;
+  --ff-card: #f6f7f9;
+  --ff-border: #e4e6eb;
+  --ff-radius: 12px;
+  --ff-maxw: 72rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ff-bg: #0b0b0f;
+    --ff-fg: #f3f4f6;
+    --ff-muted: #9aa0ac;
+    --ff-accent: #748ffc;
+    --ff-accent-fg: #0b0b0f;
+    --ff-card: #15151c;
+    --ff-border: #262630;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html {
+  background: var(--ff-bg);
+  color: var(--ff-fg);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+a { color: var(--ff-accent); }
+
+/* Shared control row for file tools (rotate, page numbers, etc.) */
+.ctl-row {
+  margin-top: 1.25rem;
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  align-items: end;
+}
+.ctl-row label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.8rem;
+  color: var(--ff-muted);
+}
+.ctl-row select,
+.ctl-row input {
+  font: inherit;
+  color: var(--ff-fg);
+  background: var(--ff-bg);
+  border: 1px solid var(--ff-border);
+  border-radius: 8px;
+  padding: 0.5rem 0.6rem;
+}

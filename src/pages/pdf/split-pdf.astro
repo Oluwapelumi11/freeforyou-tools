@@ -1,0 +1,139 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FileTool from '../../components/FileTool.astro';
+import SeoJsonLd from '../../components/SeoJsonLd.astro';
+import { FILE_CONFIGS } from '../../tools/files/configs';
+
+const c = FILE_CONFIGS.split;
+---
+
+<BaseLayout title={c.seoTitle} description={c.seoDesc} canonical={c.url}>
+  <SeoJsonLd slot="head" name={c.appName} description={c.seoDesc} url={c.url} />
+  <FileTool config={c}>
+    <div slot="controls" class="split-controls">
+      <p id="split-info" class="split-info"></p>
+      <div class="mode-row">
+        <label>
+          Split by
+          <select id="split-mode">
+            <option value="ranges">Page ranges</option>
+            <option value="every">Every N pages</option>
+            <option value="each">Each page separately</option>
+          </select>
+        </label>
+        <label id="ranges-field">
+          Ranges
+          <input type="text" id="split-ranges" placeholder="1-3, 5, 8-10" value="1-1" />
+        </label>
+        <label id="n-field" hidden>
+          Pages per file
+          <input type="number" id="split-n" min="1" value="1" />
+        </label>
+      </div>
+    </div>
+  </FileTool>
+
+  <script>
+    import { initFileTool } from '../../tools/files/fileTool';
+    import { getPdfApi } from '../../lib/pdf/pdfClient';
+    import { downloadBytes } from '../../lib/files';
+    import { zipSync } from 'fflate';
+
+    const modeSel = document.getElementById('split-mode') as HTMLSelectElement | null;
+    const rangesField = document.getElementById('ranges-field');
+    const nField = document.getElementById('n-field');
+    function syncMode() {
+      if (!modeSel) return;
+      const m = modeSel.value;
+      if (rangesField) rangesField.hidden = m !== 'ranges';
+      if (nField) nField.hidden = m !== 'every';
+    }
+    modeSel?.addEventListener('change', syncMode);
+    syncMode();
+
+    initFileTool({
+      multiple: false,
+      onFilesChanged: async (files) => {
+        const info = document.getElementById('split-info');
+        if (!info) return;
+        if (!files.length) {
+          info.textContent = '';
+          return;
+        }
+        info.textContent = 'Reading…';
+        try {
+          const api = getPdfApi();
+          const n = await api.pageCount(await files[0].arrayBuffer());
+          info.textContent = `${n} page${n === 1 ? '' : 's'}`;
+        } catch {
+          info.textContent = '';
+        }
+      },
+      run: async (files, ui) => {
+        const file = files[0];
+        if (!file) {
+          ui.toast('Add a PDF first');
+          return;
+        }
+        const mode = (document.getElementById('split-mode') as HTMLSelectElement)
+          .value as 'ranges' | 'every' | 'each';
+        const ranges = (document.getElementById('split-ranges') as HTMLInputElement).value;
+        const n = Number((document.getElementById('split-n') as HTMLInputElement).value) || 1;
+        const api = getPdfApi();
+        const outputs = await api.split(await file.arrayBuffer(), { mode, ranges, n });
+        if (!outputs.length) {
+          ui.toast('No pages matched — check your ranges');
+          return;
+        }
+        if (outputs.length === 1) {
+          downloadBytes(outputs[0].bytes, outputs[0].name);
+        } else {
+          const zipObj: Record<string, Uint8Array> = {};
+          for (const o of outputs) zipObj[o.name] = o.bytes;
+          downloadBytes(zipSync(zipObj), 'split.zip', 'application/zip');
+        }
+        ui.setResult(
+          `<p>&#10003; Created ${outputs.length} file${outputs.length === 1 ? '' : 's'}${
+            outputs.length > 1 ? ', downloaded as <strong>split.zip</strong>' : ''
+          }.</p>`
+        );
+      },
+    });
+  </script>
+
+  <style>
+    .split-controls {
+      margin-top: 1.25rem;
+    }
+    .split-info {
+      font-size: 0.85rem;
+      color: var(--ff-muted);
+      margin: 0 0 0.6rem;
+    }
+    .mode-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: end;
+    }
+    .mode-row label {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      font-size: 0.8rem;
+      color: var(--ff-muted);
+    }
+    .mode-row select,
+    .mode-row input {
+      font: inherit;
+      color: var(--ff-fg);
+      background: var(--ff-bg);
+      border: 1px solid var(--ff-border);
+      border-radius: 8px;
+      padding: 0.5rem 0.6rem;
+    }
+    .mode-row input {
+      width: 10rem;
+    }
+  </style>
+</BaseLayout>

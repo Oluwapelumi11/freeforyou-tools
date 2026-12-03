@@ -1,0 +1,54 @@
+---
+interface Props {
+  title: string;
+  intro?: string;
+}
+const { title, intro } = Astro.props;
+---
+
+<section class="tool-head">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a><span aria-hidden="true">/</span><a href="/">PDF</a>
+  </nav>
+  <h1>{title}</h1>
+  {intro && <p class="intro">{intro}</p>}
+</section>
+
+<div class="tool-body"><slot /></div>
+
+<section class="tool-seo"><slot name="seo" /></section>
+
+<style>
+  .tool-head {
+    margin-bottom: 1.5rem;
+  }
+  .crumbs {
+    display: flex;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+    color: var(--ff-muted);
+    margin-bottom: 0.75rem;
+  }
+  .crumbs a {
+    color: var(--ff-muted);
+    text-decoration: none;
+  }
+  .crumbs a:hover {
+    color: var(--ff-fg);
+  }
+  h1 {
+    font-size: clamp(1.5rem, 3vw, 2.25rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin: 0 0 0.5rem;
+  }
+  .intro {
+    color: var(--ff-muted);
+    max-width: 44rem;
+    margin: 0;
+  }
+  .tool-seo {
+    margin-top: 3.5rem;
+    max-width: 48rem;
+  }
+</style>

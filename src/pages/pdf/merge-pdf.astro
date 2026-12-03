@@ -1,0 +1,35 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FileTool from '../../components/FileTool.astro';
+import SeoJsonLd from '../../components/SeoJsonLd.astro';
+import { FILE_CONFIGS } from '../../tools/files/configs';
+
+const c = FILE_CONFIGS.merge;
+---
+
+<BaseLayout title={c.seoTitle} description={c.seoDesc} canonical={c.url}>
+  <SeoJsonLd slot="head" name={c.appName} description={c.seoDesc} url={c.url} />
+  <FileTool config={c} />
+  <script>
+    import { initFileTool } from '../../tools/files/fileTool';
+    import { getPdfApi } from '../../lib/pdf/pdfClient';
+    import { downloadBytes } from '../../lib/files';
+
+    initFileTool({
+      multiple: true,
+      run: async (files, ui) => {
+        if (files.length < 2) {
+          ui.toast('Add at least 2 PDFs to merge');
+          return;
+        }
+        const api = getPdfApi();
+        const buffers = await Promise.all(files.map((f) => f.arrayBuffer()));
+        const bytes = await api.merge(buffers);
+        downloadBytes(bytes, 'merged.pdf');
+        ui.setResult(
+          `<p>&#10003; Merged ${files.length} PDFs into <strong>merged.pdf</strong>. Your download has started.</p>`
+        );
+      },
+    });
+  </script>
+</BaseLayout>

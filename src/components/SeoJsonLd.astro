@@ -1,0 +1,31 @@
+---
+interface Props {
+  name: string;
+  description: string;
+  url: string;
+}
+const { name, description, url } = Astro.props;
+
+const app = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name,
+  description,
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Web',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+};
+
+const crumbs = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://freeforyou.tools/' },
+    { '@type': 'ListItem', position: 2, name: 'PDF', item: 'https://freeforyou.tools/' },
+    { '@type': 'ListItem', position: 3, name, item: url },
+  ],
+};
+---
+
+<script type="application/ld+json" set:html={JSON.stringify(app)} />
+<script type="application/ld+json" set:html={JSON.stringify(crumbs)} />

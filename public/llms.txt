@@ -1,0 +1,18 @@
+# freeforyou.tools
+
+> Free, private, browser-based PDF and business-document tools. All processing
+> happens in the user's browser — files are never uploaded. No login, no
+> watermark, no sign-up.
+
+## Tools
+- [Invoice generator](https://freeforyou.tools/pdf/invoice-generator): Create and download custom invoices as PDF.
+- [Quotation generator](https://freeforyou.tools/pdf/quotation-generator): Create price quotes as PDF.
+- [Receipt generator](https://freeforyou.tools/pdf/receipt-generator): Create receipts as PDF.
+- [Merge PDF](https://freeforyou.tools/pdf/merge-pdf): Combine multiple PDFs into one.
+- [Split PDF](https://freeforyou.tools/pdf/split-pdf): Split a PDF into separate files or page ranges.
+- [Organize PDF](https://freeforyou.tools/pdf/organize-pdf): Reorder, rotate, and delete PDF pages.
+- [JPG to PDF](https://freeforyou.tools/pdf/jpg-to-pdf): Convert images to a PDF.
+- [PDF to JPG](https://freeforyou.tools/pdf/pdf-to-jpg): Convert PDF pages to images.
+- [Sign PDF](https://freeforyou.tools/pdf/sign-pdf): Add a signature to a PDF.
+- [Fill PDF forms](https://freeforyou.tools/pdf/fill-pdf-form): Fill in PDF form fields.
+- [Compress PDF](https://freeforyou.tools/pdf/compress-pdf): Reduce PDF file size.

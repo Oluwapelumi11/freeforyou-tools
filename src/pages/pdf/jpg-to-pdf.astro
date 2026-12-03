@@ -1,0 +1,55 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FileTool from '../../components/FileTool.astro';
+import SeoJsonLd from '../../components/SeoJsonLd.astro';
+import { FILE_CONFIGS } from '../../tools/files/configs';
+
+const c = FILE_CONFIGS['jpg-to-pdf'];
+---
+
+<BaseLayout title={c.seoTitle} description={c.seoDesc} canonical={c.url}>
+  <SeoJsonLd slot="head" name={c.appName} description={c.seoDesc} url={c.url} />
+  <FileTool config={c}>
+    <div slot="controls" class="ctl-row">
+      <label>
+        Page fit
+        <select id="img-fit">
+          <option value="a4">Fit to A4</option>
+          <option value="image">Match image size</option>
+        </select>
+      </label>
+    </div>
+  </FileTool>
+
+  <script>
+    import { initFileTool } from '../../tools/files/fileTool';
+    import { getPdfApi } from '../../lib/pdf/pdfClient';
+    import { downloadBytes } from '../../lib/files';
+    import type { ImageItem, ImagesToPdfOpts } from '../../lib/pdf/pdfOps';
+
+    initFileTool({
+      multiple: true,
+      accept: 'image',
+      run: async (files, ui) => {
+        if (files.length === 0) {
+          ui.toast('Add at least one image');
+          return;
+        }
+        const items: ImageItem[] = await Promise.all(
+          files.map(async (f) => ({
+            bytes: await f.arrayBuffer(),
+            kind: /png/i.test(f.type) || /\.png$/i.test(f.name) ? 'png' : 'jpg',
+          }))
+        );
+        const fit = (document.getElementById('img-fit') as HTMLSelectElement)
+          .value as ImagesToPdfOpts['fit'];
+        const api = getPdfApi();
+        const bytes = await api.imagesToPdf(items, { fit });
+        downloadBytes(bytes, 'images.pdf');
+        ui.setResult(
+          `<p>&#10003; Created a PDF from ${files.length} image${files.length === 1 ? '' : 's'}. Downloaded as <strong>images.pdf</strong>.</p>`
+        );
+      },
+    });
+  </script>
+</BaseLayout>
