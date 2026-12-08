@@ -25,19 +25,75 @@ const tools: Tool[] = [
   { name: 'Fill PDF forms', href: '/pdf/fill-pdf-form', ready: false },
   { name: 'Compress PDF', href: '/pdf/compress-pdf', ready: false },
 ];
+
+interface GuideFrontmatter {
+  title: string;
+  description: string;
+  dek?: string;
+  datePublished: string;
+  readingTime?: string;
+  category?: string;
+}
+const guideModules = import.meta.glob<{
+  frontmatter: GuideFrontmatter;
+  url: string;
+}>('./guides/*.md', { eager: true });
+const latestGuides = Object.values(guideModules)
+  .map((m) => ({ ...m.frontmatter, url: m.url }))
+  .sort(
+    (a, b) =>
+      new Date(b.datePublished).getTime() - new Date(a.datePublished).getTime()
+  )
+  .slice(0, 4);
+
+const faqs = [
+  {
+    q: 'Are my files uploaded anywhere?',
+    a: 'No. The tools run in your browser using JavaScript and WebAssembly, so your files are processed on your own device and never sent to a server. You can even disconnect from the internet after the page loads and most tools still work.',
+  },
+  {
+    q: 'Is it really free? What’s the catch?',
+    a: 'It’s genuinely free and supported by unobtrusive advertising — not by selling your data. There’s no account to create, no watermark on your files, and no paywall at the download step.',
+  },
+  {
+    q: 'Do I need to install anything or sign up?',
+    a: 'Neither. Open a tool in your browser and use it. There’s nothing to download and no account required.',
+  },
+  {
+    q: 'What’s the difference between this and pdf.freeforyou.tools?',
+    a: 'This hub covers common document tasks and business-document generators. For the full set of 130+ PDF tools — conversion, compression, OCR, security and more — visit pdf.freeforyou.tools, which works the same private, in-browser way.',
+  },
+];
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
 ---
 
 <BaseLayout title={title} description={description}>
+  <script
+    slot="head"
+    type="application/ld+json"
+    set:html={JSON.stringify(faqLd)}
+  />
+
   <section class="hero">
     <h1>Free, private tools for your documents</h1>
     <p class="lede">
       Create invoices, merge and sign PDFs, convert images — all in your
-      browser. Nothing is uploaded. No login, no watermark.
+      browser. Nothing is uploaded, so your documents never leave your device.
+      No login, no watermark, no paywall.
     </p>
   </section>
 
-  <section>
-    <h2 class="section-title">PDF &amp; business documents</h2>
+  <section aria-labelledby="tools-heading">
+    <h2 class="section-title" id="tools-heading">PDF &amp; business documents</h2>
     <ul class="grid">
       {
         tools.map((t) =>
@@ -58,6 +114,72 @@ const tools: Tool[] = [
         )
       }
     </ul>
+    <p class="more">
+      Looking for something else? The full
+      <a href="https://pdf.freeforyou.tools/" rel="noopener">
+        PDF toolkit at pdf.freeforyou.tools</a
+      > has 130+ tools — conversion, compression, OCR, security and more — all browser-based.
+    </p>
+  </section>
+
+  <section class="why" aria-labelledby="why-heading">
+    <h2 class="section-title" id="why-heading">Why freeforyou.tools</h2>
+    <div class="why-grid">
+      <div class="why-item">
+        <h3>Your files never leave your device</h3>
+        <p>
+          Every tool processes files locally in your browser. There’s no upload,
+          so there’s no server copy of your document to leak, lose, or read —
+          and you can verify it yourself.
+        </p>
+      </div>
+      <div class="why-item">
+        <h3>Free, with no catch</h3>
+        <p>
+          Supported by ads, not by selling data. No account, no watermark, and
+          no paywall blocking your download when the work is done.
+        </p>
+      </div>
+      <div class="why-item">
+        <h3>Nothing to install</h3>
+        <p>
+          Open a tab and go. The tools work on any device with a modern browser
+          — laptop, phone, or a borrowed computer.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="guides-preview" aria-labelledby="guides-heading">
+    <div class="guides-head">
+      <h2 class="section-title" id="guides-heading">Guides</h2>
+      <a href="/guides/" class="see-all">See all guides →</a>
+    </div>
+    <ul class="guide-list">
+      {
+        latestGuides.map((g) => (
+          <li>
+            <a href={g.url} class="guide-card">
+              {g.category && <span class="tag">{g.category}</span>}
+              <span class="guide-title">{g.title}</span>
+              <span class="guide-dek">{g.dek ?? g.description}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="faq" aria-labelledby="faq-heading">
+    <h2 class="section-title" id="faq-heading">Frequently asked questions</h2>
+    {
+      faqs.map((f) => (
+        <details class="faq-item">
+          <summary>{f.q}</summary>
+          <p>{f.a}</p>
+        </details>
+      ))
+    }
   </section>
 
   <style>
@@ -75,6 +197,7 @@ const tools: Tool[] = [
       font-size: 1.125rem;
       max-width: 42rem;
       margin: 0;
+      line-height: 1.6;
     }
     .section-title {
       font-size: 1rem;
@@ -83,9 +206,12 @@ const tools: Tool[] = [
       color: var(--ff-muted);
       margin: 0 0 1rem;
     }
+    section {
+      margin-bottom: 3.5rem;
+    }
     .grid {
       list-style: none;
-      margin: 0;
+      margin: 0 0 1rem;
       padding: 0;
       display: grid;
       gap: 0.75rem;
@@ -121,6 +247,103 @@ const tools: Tool[] = [
       border: 1px solid var(--ff-border);
       border-radius: 999px;
       padding: 0.1rem 0.5rem;
+    }
+    .more {
+      color: var(--ff-muted);
+      font-size: 0.95rem;
+      margin: 0;
+      max-width: 42rem;
+    }
+    .why-grid {
+      display: grid;
+      gap: 1.25rem;
+      grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    }
+    .why-item h3 {
+      font-size: 1.05rem;
+      margin: 0 0 0.4rem;
+    }
+    .why-item p {
+      color: var(--ff-muted);
+      margin: 0;
+      line-height: 1.6;
+    }
+    .guides-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .see-all {
+      font-size: 0.9rem;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .guide-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 0.75rem;
+      grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    }
+    .guide-card {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      height: 100%;
+      padding: 1.1rem;
+      background: var(--ff-card);
+      border: 1px solid var(--ff-border);
+      border-radius: var(--ff-radius);
+      text-decoration: none;
+      color: var(--ff-fg);
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .guide-card:hover {
+      border-color: var(--ff-accent);
+      transform: translateY(-1px);
+    }
+    .tag {
+      align-self: flex-start;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ff-muted);
+    }
+    .guide-title {
+      font-weight: 600;
+      line-height: 1.3;
+    }
+    .guide-dek {
+      color: var(--ff-muted);
+      font-size: 0.9rem;
+      line-height: 1.45;
+    }
+    .faq-item {
+      border-bottom: 1px solid var(--ff-border);
+      padding: 1rem 0;
+    }
+    .faq-item summary {
+      cursor: pointer;
+      font-weight: 600;
+      list-style: none;
+    }
+    .faq-item summary::-webkit-details-marker {
+      display: none;
+    }
+    .faq-item summary::after {
+      content: '+';
+      float: right;
+      color: var(--ff-muted);
+    }
+    .faq-item[open] summary::after {
+      content: '−';
+    }
+    .faq-item p {
+      color: var(--ff-muted);
+      line-height: 1.6;
+      margin: 0.75rem 0 0;
     }
   </style>
 </BaseLayout>

@@ -1,0 +1,64 @@
+---
+import BaseLayout from './BaseLayout.astro';
+
+interface Frontmatter {
+  title: string;
+  description: string;
+  updated: string;
+}
+
+const { frontmatter } = Astro.props as { frontmatter: Frontmatter };
+const { title, description, updated } = frontmatter;
+const canonicalURL = new URL(Astro.url.pathname, Astro.site).href;
+---
+
+<BaseLayout
+  title={`${title} — freeforyou.tools`}
+  description={description}
+  canonical={canonicalURL}
+>
+  <article class="legal">
+    <h1>{title}</h1>
+    <p class="updated">Last updated: {updated}</p>
+    <div class="prose">
+      <slot />
+    </div>
+  </article>
+
+  <style>
+    .legal {
+      max-width: 44rem;
+      margin-inline: auto;
+    }
+    .legal h1 {
+      font-size: clamp(1.6rem, 3.5vw, 2.25rem);
+      letter-spacing: -0.02em;
+      margin: 0 0 0.5rem;
+    }
+    .updated {
+      color: var(--ff-muted);
+      font-size: 0.9rem;
+      margin: 0 0 2rem;
+    }
+    .prose :global(h2) {
+      font-size: 1.25rem;
+      margin: 2rem 0 0.5rem;
+    }
+    .prose :global(p),
+    .prose :global(ul) {
+      font-size: 1rem;
+      line-height: 1.7;
+      margin: 0 0 1rem;
+      color: var(--ff-fg);
+    }
+    .prose :global(ul) {
+      padding-left: 1.4rem;
+    }
+    .prose :global(li) {
+      margin-bottom: 0.35rem;
+    }
+    .prose :global(a) {
+      color: var(--ff-accent);
+    }
+  </style>
+</BaseLayout>

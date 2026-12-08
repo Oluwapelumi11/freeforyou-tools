@@ -1,0 +1,203 @@
+---
+import BaseLayout from './BaseLayout.astro';
+
+interface Frontmatter {
+  title: string;
+  description: string;
+  dek?: string;
+  datePublished: string;
+  dateModified?: string;
+  readingTime?: string;
+}
+
+const { frontmatter } = Astro.props as { frontmatter: Frontmatter };
+const { title, description, dek, datePublished, dateModified, readingTime } =
+  frontmatter;
+
+const canonicalURL = new URL(Astro.url.pathname, Astro.site).href;
+const pageTitle = `${title} — freeforyou.tools`;
+
+const articleLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: title,
+  description,
+  datePublished,
+  dateModified: dateModified ?? datePublished,
+  author: { '@type': 'Organization', name: 'freeforyou.tools' },
+  publisher: {
+    '@type': 'Organization',
+    name: 'freeforyou.tools',
+    url: 'https://freeforyou.tools',
+  },
+  mainEntityOfPage: { '@type': 'WebPage', '@id': canonicalURL },
+};
+
+const prettyDate = new Date(datePublished).toLocaleDateString('en-US', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+});
+---
+
+<BaseLayout title={pageTitle} description={description} canonical={canonicalURL}>
+  <script
+    slot="head"
+    type="application/ld+json"
+    set:html={JSON.stringify(articleLd)}
+  />
+
+  <article class="guide">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span aria-hidden="true">/</span>
+      <a href="/guides/">Guides</a>
+    </nav>
+
+    <header class="guide-head">
+      <h1>{title}</h1>
+      {dek && <p class="dek">{dek}</p>}
+      <p class="meta">
+        <time datetime={datePublished}>{prettyDate}</time>
+        {readingTime && <span> · {readingTime}</span>}
+      </p>
+    </header>
+
+    <div class="prose">
+      <slot />
+    </div>
+
+    <aside class="cta">
+      <h2>Try the tools</h2>
+      <p>
+        Everything on freeforyou.tools runs in your browser — your files are
+        never uploaded. Browse the <a href="/">free document tools</a>, or open
+        the full PDF toolkit with 130+ tools at
+        <a href="https://pdf.freeforyou.tools/" rel="noopener">pdf.freeforyou.tools</a>.
+      </p>
+    </aside>
+
+    <p class="back"><a href="/guides/">← All guides</a></p>
+  </article>
+
+  <style>
+    .guide {
+      max-width: 44rem;
+      margin-inline: auto;
+    }
+    .crumbs {
+      display: flex;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+      color: var(--ff-muted);
+      margin-bottom: 1.5rem;
+    }
+    .crumbs a {
+      color: var(--ff-muted);
+      text-decoration: none;
+    }
+    .crumbs a:hover {
+      color: var(--ff-fg);
+    }
+    .guide-head h1 {
+      font-size: clamp(1.75rem, 4vw, 2.5rem);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0 0 0.75rem;
+    }
+    .dek {
+      font-size: 1.2rem;
+      color: var(--ff-muted);
+      line-height: 1.5;
+      margin: 0 0 1rem;
+    }
+    .meta {
+      font-size: 0.85rem;
+      color: var(--ff-muted);
+      margin: 0 0 2.5rem;
+    }
+    .prose :global(h2) {
+      font-size: 1.5rem;
+      letter-spacing: -0.01em;
+      margin: 2.5rem 0 0.75rem;
+      line-height: 1.25;
+    }
+    .prose :global(h3) {
+      font-size: 1.15rem;
+      margin: 1.75rem 0 0.5rem;
+    }
+    .prose :global(p),
+    .prose :global(ul),
+    .prose :global(ol) {
+      font-size: 1.05rem;
+      line-height: 1.7;
+      margin: 0 0 1.1rem;
+    }
+    .prose :global(ul),
+    .prose :global(ol) {
+      padding-left: 1.4rem;
+    }
+    .prose :global(li) {
+      margin-bottom: 0.4rem;
+    }
+    .prose :global(a) {
+      color: var(--ff-accent);
+    }
+    .prose :global(strong) {
+      color: var(--ff-fg);
+    }
+    .prose :global(blockquote) {
+      border-left: 3px solid var(--ff-border);
+      margin: 1.5rem 0;
+      padding: 0.25rem 0 0.25rem 1.25rem;
+      color: var(--ff-muted);
+    }
+    .prose :global(table) {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.5rem 0;
+      font-size: 0.98rem;
+    }
+    .prose :global(th),
+    .prose :global(td) {
+      border: 1px solid var(--ff-border);
+      padding: 0.6rem 0.75rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    .prose :global(th) {
+      background: var(--ff-card);
+      font-weight: 600;
+    }
+    .prose :global(code) {
+      background: var(--ff-card);
+      border: 1px solid var(--ff-border);
+      border-radius: 6px;
+      padding: 0.1rem 0.35rem;
+      font-size: 0.9em;
+    }
+    .cta {
+      margin-top: 3rem;
+      padding: 1.5rem;
+      background: var(--ff-card);
+      border: 1px solid var(--ff-border);
+      border-radius: var(--ff-radius);
+    }
+    .cta h2 {
+      margin: 0 0 0.5rem;
+      font-size: 1.1rem;
+    }
+    .cta p {
+      margin: 0;
+      color: var(--ff-muted);
+      line-height: 1.6;
+    }
+    .back {
+      margin-top: 2rem;
+      font-size: 0.95rem;
+    }
+    .back a {
+      text-decoration: none;
+    }
+  </style>
+</BaseLayout>
